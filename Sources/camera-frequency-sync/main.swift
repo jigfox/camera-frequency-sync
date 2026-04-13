@@ -21,9 +21,9 @@ struct CLIOptions {
 
 func printUsage() {
     let usage = """
-    camera-sync - Automatically set powerline frequency on UVC cameras
+    camera-frequency-sync - Automatically set powerline frequency on UVC cameras
 
-    Usage: camera-sync [options]
+    Usage: camera-frequency-sync [options]
 
     Options:
       --frequency <value>  Set powerline frequency mode:
@@ -34,15 +34,15 @@ func printUsage() {
       --headless           Run as a background daemon (no menu bar icon)
       --help               Show this help message
 
-    By default, camera-sync runs as a menu bar app. The powerline frequency
+    By default, camera-frequency-sync runs as a menu bar app. The powerline frequency
     is detected from your system region (System Settings > General >
     Language & Region).
 
     Examples:
-      camera-sync                        # Menu bar app, auto-detect region
-      camera-sync --headless             # Headless daemon, auto-detect region
-      camera-sync --frequency 50         # Menu bar app, force 50Hz
-      camera-sync --headless --frequency auto  # Headless, UVC auto mode
+      camera-frequency-sync                        # Menu bar app, auto-detect region
+      camera-frequency-sync --headless             # Headless daemon, auto-detect region
+      camera-frequency-sync --frequency 50         # Menu bar app, force 50Hz
+      camera-frequency-sync --headless --frequency auto  # Headless, UVC auto mode
     """
     print(usage)
 }
@@ -115,7 +115,7 @@ if options.showHelp {
     exit(0)
 }
 
-log("camera-sync v2.0.0")
+log("camera-frequency-sync v2.0.0")
 
 // Compute the detected label for the menu without redundant logging
 let detectedFreq = detectPowerlineFrequency()

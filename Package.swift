@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "camera-sync",
+    name: "camera-frequency-sync",
     platforms: [.macOS(.v13)],
     targets: [
         .target(
@@ -13,7 +13,7 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "camera-sync",
+            name: "camera-frequency-sync",
             dependencies: ["CIOUSBKit"],
             linkerSettings: [
                 .linkedFramework("IOKit"),

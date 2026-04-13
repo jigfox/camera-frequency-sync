@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>Camera Sync</string>
+    <string>Camera Frequency Sync</string>
     <key>CFBundleDisplayName</key>
-    <string>Camera Sync</string>
+    <string>Camera Frequency Sync</string>
     <key>CFBundleIdentifier</key>
-    <string>com.jigfox.camera-sync</string>
+    <string>com.jigfox.camera-frequency-sync</string>
     <key>CFBundleVersion</key>
     <string>2.0.0</string>
     <key>CFBundleShortVersionString</key>
@@ -15,7 +15,7 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>
-    <string>camera-sync</string>
+    <string>camera-frequency-sync</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>LSUIElement</key>

@@ -2,31 +2,31 @@ min_version = "2025.1.0"
 
 # Swift is provided by Xcode
 [tasks.build]
-description = "Build camera-sync (debug)"
+description = "Build camera-frequency-sync (debug)"
 run = "swift build"
 
 [tasks.build-release]
-description = "Build camera-sync (release)"
+description = "Build camera-frequency-sync (release)"
 run = "swift build -c release"
 
 [tasks.run]
 description = "Build and run as menu bar app"
 depends = ["build"]
-run = ".build/debug/camera-sync"
+run = ".build/debug/camera-frequency-sync"
 
 [tasks."run:headless"]
 description = "Build and run as headless daemon"
 depends = ["build"]
-run = ".build/debug/camera-sync --headless"
+run = ".build/debug/camera-frequency-sync --headless"
 
 [tasks.clean]
 description = "Clean build artifacts"
 run = "swift package clean"
 
 [tasks.install]
-description = "Build release and install Camera Sync.app to /Applications"
+description = "Build release and install Camera Frequency Sync.app to /Applications"
 run = "./install.sh"
 
 [tasks.uninstall]
-description = "Stop and remove Camera Sync"
+description = "Stop and remove Camera Frequency Sync"
 run = "./uninstall.sh"

@@ -21,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
         if let button = statusItem.button {
             button.image = NSImage(
                 systemSymbolName: "web.camera",
-                accessibilityDescription: "Camera Sync"
+                accessibilityDescription: "Camera Frequency Sync"
             )
         }
 
@@ -46,11 +46,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
         let menu = NSMenu()
 
         // Header
-        let headerItem = NSMenuItem(title: "Camera Sync", action: nil, keyEquivalent: "")
+        let headerItem = NSMenuItem(title: "Camera Frequency Sync", action: nil, keyEquivalent: "")
         headerItem.isEnabled = false
         if let font = NSFont.boldSystemFont(ofSize: 13) as NSFont? {
             headerItem.attributedTitle = NSAttributedString(
-                string: "Camera Sync",
+                string: "Camera Frequency Sync",
                 attributes: [.font: font]
             )
         }
