@@ -17,8 +17,10 @@ let UVC_REQUEST_TYPE_SET: UInt8 = 0x21  // Host-to-device, Class, Interface
 let UVC_REQUEST_TYPE_GET: UInt8 = 0xA1  // Device-to-host, Class, Interface
 
 /// Power line frequency values
+let POWERLINE_DISABLED: UInt8 = 0
 let POWERLINE_50HZ: UInt8 = 1
 let POWERLINE_60HZ: UInt8 = 2
+let POWERLINE_AUTO: UInt8 = 3
 
 // MARK: - UVC Camera Control
 
@@ -115,6 +117,9 @@ func setPowerlineFrequency(camera: UVCCamera, frequency: UInt8) -> Bool {
                     return newValue == frequency
                 }
                 return true
+            } else {
+                log("  Failed to set \(powerlineFrequencyName(frequency)) - camera may not support this mode")
+                return false
             }
         }
     }
@@ -393,13 +398,132 @@ func log(_ message: String) {
     fflush(stdout)
 }
 
+// MARK: - Locale-based Frequency Detection
+
+/// Countries that use 60Hz power grid
+/// Source: https://en.wikipedia.org/wiki/Mains_electricity_by_country
+let countries60Hz: Set<String> = [
+    // North America
+    "US", "CA", "MX",
+    // Central America & Caribbean
+    "AG", "AI", "AN", "AW", "BB", "BM", "BS", "BZ", "CR", "CU", "DM", "DO",
+    "GD", "GT", "HN", "HT", "JM", "KN", "KY", "LC", "MS", "NI", "PA", "PR",
+    "SV", "TC", "TT", "VC", "VG", "VI",
+    // South America (60Hz countries)
+    "BR", "CO", "EC", "GY", "PE", "SR", "VE",
+    // Asia
+    "KR", "PH", "SA", "TW",
+    // Pacific
+    "AS", "FM", "GU", "MH", "MP", "PW", "UM",
+]
+
+/// Detect powerline frequency based on the system's region setting
+func detectPowerlineFrequency() -> UInt8 {
+    let regionCode: String?
+    if #available(macOS 13, *) {
+        regionCode = Locale.current.region?.identifier
+    } else {
+        regionCode = Locale.current.regionCode
+    }
+
+    guard let region = regionCode?.uppercased() else {
+        log("Could not determine system region, defaulting to 50Hz")
+        return POWERLINE_50HZ
+    }
+
+    // Japan is special: 50Hz in eastern Japan, 60Hz in western Japan.
+    // Default to 50Hz since we can't determine the specific area.
+    if region == "JP" {
+        log("Region: JP (Japan uses mixed 50/60Hz, defaulting to 50Hz)")
+        return POWERLINE_50HZ
+    }
+
+    if countries60Hz.contains(region) {
+        log("Region: \(region) -> 60Hz")
+        return POWERLINE_60HZ
+    } else {
+        log("Region: \(region) -> 50Hz")
+        return POWERLINE_50HZ
+    }
+}
+
+// MARK: - CLI Argument Parsing
+
+func printUsage() {
+    let usage = """
+    camera-sync - Automatically set powerline frequency on UVC cameras
+
+    Usage: camera-sync [--frequency <value>] [--help]
+
+    Options:
+      --frequency <value>  Set powerline frequency mode:
+                             auto    - UVC auto-detect (camera handles it)
+                             detect  - Detect from system region (default)
+                             50      - Force 50Hz
+                             60      - Force 60Hz
+      --help               Show this help message
+
+    Without --frequency, the powerline frequency is detected from your
+    system's region setting (System Settings > General > Language & Region).
+
+    Examples:
+      camera-sync                    # Auto-detect from region
+      camera-sync --frequency auto   # Let cameras auto-detect
+      camera-sync --frequency 50     # Force 50Hz
+      camera-sync --frequency 60     # Force 60Hz
+    """
+    print(usage)
+}
+
+func parseArguments() -> UInt8? {
+    let args = CommandLine.arguments
+
+    if args.contains("--help") || args.contains("-h") {
+        printUsage()
+        exit(0)
+    }
+
+    guard let flagIndex = args.firstIndex(of: "--frequency") else {
+        // No flag provided: detect from locale
+        return nil
+    }
+
+    let valueIndex = args.index(after: flagIndex)
+    guard valueIndex < args.count else {
+        fputs("Error: --frequency requires a value (auto, detect, 50, or 60)\n", stderr)
+        exit(1)
+    }
+
+    switch args[valueIndex].lowercased() {
+    case "auto":
+        return POWERLINE_AUTO
+    case "detect":
+        return nil  // Will detect from locale
+    case "50":
+        return POWERLINE_50HZ
+    case "60":
+        return POWERLINE_60HZ
+    default:
+        fputs("Error: invalid frequency '\(args[valueIndex])'. Use auto, detect, 50, or 60.\n", stderr)
+        exit(1)
+    }
+}
+
 // MARK: - Main
 
-log("camera-sync v1.0.0")
-log("Powerline frequency target: 50Hz")
+log("camera-sync v1.1.0")
+
+let frequency: UInt8
+if let explicit = parseArguments() {
+    frequency = explicit
+    log("Powerline frequency: \(powerlineFrequencyName(frequency)) (from --frequency flag)")
+} else {
+    frequency = detectPowerlineFrequency()
+    log("Powerline frequency: \(powerlineFrequencyName(frequency)) (detected from system region)")
+}
 log("")
 
-let monitor = USBMonitor(frequency: POWERLINE_50HZ)
+let monitor = USBMonitor(frequency: frequency)
 
 // Initial scan of connected cameras
 log("Scanning for connected cameras...")
