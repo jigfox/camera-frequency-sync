@@ -27,13 +27,17 @@ fi
 # Kill running instance if any
 killall "camera-frequency-sync" 2>/dev/null || true
 
+RESOURCES_DIR="$CONTENTS_DIR/Resources"
+
 echo "Creating app bundle at $APP_DIR..."
 mkdir -p "$MACOS_DIR"
+mkdir -p "$RESOURCES_DIR"
 
 cp "$BINARY" "$MACOS_DIR/camera-frequency-sync"
 chmod 755 "$MACOS_DIR/camera-frequency-sync"
 
 cp "Info.plist" "$CONTENTS_DIR/Info.plist"
+cp "AppIcon.icns" "$RESOURCES_DIR/AppIcon.icns"
 
 echo ""
 echo "Camera Frequency Sync installed to /Applications!"
