@@ -1,20 +1,32 @@
 #!/bin/bash
 set -e
 
+APP_NAME="Camera Sync.app"
+APP_DIR="/Applications/$APP_NAME"
+
 echo "Stopping camera-sync..."
-launchctl bootout gui/$(id -u)/com.jigfox.camera-sync 2>/dev/null || true
+killall "camera-sync" 2>/dev/null || true
 
-PLIST_DST="$HOME/Library/LaunchAgents/com.jigfox.camera-sync.plist"
-INSTALL_PATH="/usr/local/bin/camera-sync"
-
-if [ -f "$PLIST_DST" ]; then
-    echo "Removing LaunchAgent..."
-    rm "$PLIST_DST"
+# Remove app bundle
+if [ -d "$APP_DIR" ]; then
+    echo "Removing $APP_DIR..."
+    rm -rf "$APP_DIR"
 fi
 
-if [ -f "$INSTALL_PATH" ]; then
-    echo "Removing binary..."
-    sudo rm "$INSTALL_PATH"
+# Clean up legacy v1.x files
+LEGACY_PLIST="$HOME/Library/LaunchAgents/com.jigfox.camera-sync.plist"
+if [ -f "$LEGACY_PLIST" ]; then
+    echo "Removing legacy LaunchAgent..."
+    launchctl bootout gui/$(id -u)/com.jigfox.camera-sync 2>/dev/null || true
+    rm -f "$LEGACY_PLIST"
 fi
 
-echo "camera-sync uninstalled."
+if [ -f "/usr/local/bin/camera-sync" ]; then
+    echo "Removing legacy binary..."
+    sudo rm -f "/usr/local/bin/camera-sync"
+fi
+
+# Clean up preferences
+defaults delete com.jigfox.camera-sync 2>/dev/null || true
+
+echo "Camera Sync uninstalled."

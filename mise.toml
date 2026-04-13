@@ -10,18 +10,23 @@ description = "Build camera-sync (release)"
 run = "swift build -c release"
 
 [tasks.run]
-description = "Build and run camera-sync"
+description = "Build and run as menu bar app"
 depends = ["build"]
 run = ".build/debug/camera-sync"
+
+[tasks."run:headless"]
+description = "Build and run as headless daemon"
+depends = ["build"]
+run = ".build/debug/camera-sync --headless"
 
 [tasks.clean]
 description = "Clean build artifacts"
 run = "swift package clean"
 
 [tasks.install]
-description = "Build release and install as LaunchAgent"
+description = "Build release and install Camera Sync.app to /Applications"
 run = "./install.sh"
 
 [tasks.uninstall]
-description = "Stop and remove camera-sync"
+description = "Stop and remove Camera Sync"
 run = "./uninstall.sh"
