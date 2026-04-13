@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release:
+    name: Build & Release
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build release binary
+        run: swift build -c release
+
+      - name: Package .app bundle
+        run: |
+          APP_NAME="Camera Frequency Sync"
+          APP_DIR="${APP_NAME}.app"
+          CONTENTS_DIR="${APP_DIR}/Contents"
+          MACOS_DIR="${CONTENTS_DIR}/MacOS"
+
+          mkdir -p "${MACOS_DIR}"
+          cp .build/release/camera-frequency-sync "${MACOS_DIR}/camera-frequency-sync"
+          chmod 755 "${MACOS_DIR}/camera-frequency-sync"
+          cp Info.plist "${CONTENTS_DIR}/Info.plist"
+
+          ditto -c -k --sequesterRsrc --keepParent "${APP_DIR}" Camera-Frequency-Sync.zip
+
+      - name: Semantic Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx semantic-release

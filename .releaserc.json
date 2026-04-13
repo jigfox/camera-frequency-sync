@@ -1,0 +1,16 @@
+{
+  "branches": ["main"],
+  "plugins": [
+    "@semantic-release/commit-analyzer",
+    "@semantic-release/release-notes-generator",
+    ["@semantic-release/github", {
+      "assets": [
+        {
+          "path": "Camera-Frequency-Sync.zip",
+          "name": "Camera-Frequency-Sync-${nextRelease.version}.zip",
+          "label": "Camera Frequency Sync ${nextRelease.version} (macOS)"
+        }
+      ]
+    }]
+  ]
+}
