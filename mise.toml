@@ -1,0 +1,27 @@
+min_version = "2025.1.0"
+
+# Swift is provided by Xcode
+[tasks.build]
+description = "Build camera-sync (debug)"
+run = "swift build"
+
+[tasks.build-release]
+description = "Build camera-sync (release)"
+run = "swift build -c release"
+
+[tasks.run]
+description = "Build and run camera-sync"
+depends = ["build"]
+run = ".build/debug/camera-sync"
+
+[tasks.clean]
+description = "Clean build artifacts"
+run = "swift package clean"
+
+[tasks.install]
+description = "Build release and install as LaunchAgent"
+run = "./install.sh"
+
+[tasks.uninstall]
+description = "Stop and remove camera-sync"
+run = "./uninstall.sh"
