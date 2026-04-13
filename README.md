@@ -40,11 +40,17 @@ This prevents the visible banding/flickering that occurs when a camera's anti-fl
 
 ### Download
 
-Download the latest `Camera-Frequency-Sync-<version>.zip` from the [Releases](../../releases) page, unzip it, and move `Camera Frequency Sync.app` to `/Applications`.
+Download the latest `Camera-Frequency-Sync.zip` from the [Releases](../../releases) page, then run:
+
+```bash
+xattr -cr "Camera Frequency Sync.app"
+```
+
+This removes the macOS quarantine flag that blocks unsigned apps downloaded from the internet. Then move `Camera Frequency Sync.app` to `/Applications`.
 
 ### Build from source
 
-Requires macOS 13+ and Xcode (Swift 6.3).
+Requires macOS 13+ and Xcode (Swift 6.2+).
 
 ```bash
 # Build and install to /Applications
